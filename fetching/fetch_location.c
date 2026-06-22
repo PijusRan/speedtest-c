@@ -1,4 +1,4 @@
-#include "fetchLocation.h"
+#include "fetch_location.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -63,7 +63,7 @@ int fill_location(Location *loc, const char *chunk_data) {
  * Fetches IP-based geolocation info from ip-api.com (free, no key required)
  * and prints it. Returns 0 on success, -1 on failure.
  */
-int get_location(Location* loc) {
+int fetch_location(Location* loc) {
     CURL *curl_handle;
     CURLcode res;
     struct ResponseBuffer chunk;

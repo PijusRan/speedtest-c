@@ -8,4 +8,4 @@ typedef struct {
     char* id;
 } server;
 
-server* parseJSON(char* json, int *n);
+server* parse_json(char* json, int *n);

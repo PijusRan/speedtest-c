@@ -1,12 +1,13 @@
 #include <stdlib.h>
 #include <stdio.h>
 
-#include "setup/parseParams.h"
-#include "fetching/fetchLocation.h"
+#include "setup/parse_json.h"
+#include "setup/parse_params.h"
+#include "fetching/fetch_location.h"
 
 int main(int argc, char *argv[]) {
     Params params;
-    if (!parseParams(argc, argv, &params)) {
+    if (!parse_params(argc, argv, &params)) {
         return EXIT_FAILURE;
     }
 
@@ -16,11 +17,17 @@ int main(int argc, char *argv[]) {
         fprintf(stderr, "Failed to get location.\n");
         return EXIT_FAILURE;
     }
-    else if (params.fetchLocation) {
+    else if (params.fetch_location) {
         printf("Location: %s, %s, %s\n", loc.city, loc.region, loc.country);
     }
 
-    // --- BEST SERVER ---
+    // --- SERVER ARRAY ---
+    server* servers = NULL;
+    if (get_servers(&servers) != 0) {
+        fprintf(stderr, "Failed to get servers.\n");
+        return EXIT_FAILURE;
+    }
+
 
     return EXIT_SUCCESS;
 }

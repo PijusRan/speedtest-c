@@ -1,4 +1,4 @@
-#include "parseJSON.h"
+#include "parse_json.h"
 
 #include <stdio.h>
 #include <stdlib.h>
