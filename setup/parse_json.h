@@ -1,11 +1,5 @@
 #pragma once
 
-typedef struct {
-    char* country;
-    char* city;
-    char* provider;
-    char* host;
-    char* id;
-} server;
+#include "server_list.h"
 
-server* parse_json(char* json, int *n);
+server_list parse_json(char* jsonFile);

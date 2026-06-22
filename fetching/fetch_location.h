@@ -2,4 +2,4 @@
 
 #include "location.h"
 
-int fetch_location(Location* loc);
+int fetch_location(location* loc);

@@ -2,6 +2,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <cjson/cJSON.h>
 
 char* readJSONFile(const char* filename) {
@@ -17,36 +18,42 @@ char* readJSONFile(const char* filename) {
     fread(json, 1, length, file);
     json[length] = '\0';
     fclose(file);
+
     return json;
 }
 
-server* parseJSON(char* filename, int *n) {
-    // Parameter reading
-    char* fileData = readJSONFile(filename);
-    if (!fileData) return NULL;
+server_list parse_json(char* jsonFile) {
+    server_list serverList = {0};
+
+    char* fileData = readJSONFile(jsonFile);
+    if (!fileData) return serverList;
     cJSON* root = cJSON_Parse(fileData);
-    if (!root) return NULL;
-    free(fileData);
-    if( *n == -1 ) {
-        *n = cJSON_GetArraySize(root);
+    if (!root) {
+        free(fileData);
+        return serverList;
     }
+    free(fileData);
 
+    serverList.count = cJSON_GetArraySize(root);
+    serverList.items = malloc(sizeof(server) * serverList.count);
 
-    server* serverArr = malloc(sizeof(server) * (*n));
-
-    for (int i = 0; i < *n; i++) {
+    for (int i = 0; i < serverList.count; i++) {
         cJSON* serverObj = cJSON_GetArrayItem(root, i);
         if (!serverObj) {
-            free(serverArr);
-            return NULL;
+            printf("Error parsing server %d\n", i);
+            free(serverList.items);
+            cJSON_Delete(root);
+            return serverList;
         }
 
-        serverArr[i].country = cJSON_GetObjectItem(serverObj, "country")->valuestring;
-        serverArr[i].city = cJSON_GetObjectItem(serverObj, "city")->valuestring;
-        serverArr[i].provider = cJSON_GetObjectItem(serverObj, "provider")->valuestring;
-        serverArr[i].host = cJSON_GetObjectItem(serverObj, "host")->valuestring;
-        serverArr[i].id = cJSON_GetObjectItem(serverObj, "id")->valuestring;
+        serverList.items[i].country  = strdup(cJSON_GetObjectItem(serverObj, "country")->valuestring);
+        serverList.items[i].city     = strdup(cJSON_GetObjectItem(serverObj, "city")->valuestring);
+        serverList.items[i].provider = strdup(cJSON_GetObjectItem(serverObj, "provider")->valuestring);
+        serverList.items[i].host     = strdup(cJSON_GetObjectItem(serverObj, "host")->valuestring);
+        serverList.items[i].id       = cJSON_GetObjectItem(serverObj, "id")->valueint;
     }
 
-    return serverArr;
+    cJSON_Delete(root);
+
+    return serverList;
 }

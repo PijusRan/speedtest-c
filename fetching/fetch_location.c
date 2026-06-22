@@ -1,4 +1,5 @@
 #include "fetch_location.h"
+#include "location.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -36,7 +37,7 @@ static size_t write_callback(void *contents, size_t size, size_t nmemb, void *us
  * Parses JSON in chunk_data and fills the given Location struct.
  * Returns 0 on success, -1 on failure.
  */
-int fill_location(Location *loc, const char *chunk_data) {
+int fill_location(location *loc, const char *chunk_data) {
     if (!loc || !chunk_data) {
         return -1;
     }
@@ -63,7 +64,7 @@ int fill_location(Location *loc, const char *chunk_data) {
  * Fetches IP-based geolocation info from ip-api.com (free, no key required)
  * and prints it. Returns 0 on success, -1 on failure.
  */
-int fetch_location(Location* loc) {
+int fetch_location(location* loc) {
     CURL *curl_handle;
     CURLcode res;
     struct ResponseBuffer chunk;

@@ -4,4 +4,4 @@ typedef struct {
     char *city;
     char *region;
     char *country;
-} Location;
+} location;
