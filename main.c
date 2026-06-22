@@ -1,27 +1,26 @@
-#include "setup/readParameters.h"
-#include "setup/parseJSON.h"
-
+#include <stdlib.h>
 #include <stdio.h>
-#include "stdlib.h"
 
-int main(int argc, char* argv[]) {
-    char* json = readFileName(argc, argv);
-    printf("File name: %s\n", json);
+#include "setup/parseParams.h"
+#include "fetching/fetchLocation.h"
 
-    int n = readN(argc, argv);
-    printf("Number of servers: %d\n", n);
-
-    server* servers = parseJSON(json, &n);
-
-    printf("Servers:\n");
-    for (int i = 0; i < n; i++) {
-        printf("Server %d: %s, %s, %s, %s\n", i, servers[i].country, servers[i].city, servers[i].provider, servers[i].host);
+int main(int argc, char *argv[]) {
+    Params params;
+    if (!parseParams(argc, argv, &params)) {
+        return EXIT_FAILURE;
     }
 
-    free(servers);
+    // --- LOCATION ----
+    Location loc;
+    if (get_location(&loc) != 0) {
+        fprintf(stderr, "Failed to get location.\n");
+        return EXIT_FAILURE;
+    }
+    else if (params.fetchLocation) {
+        printf("Location: %s, %s, %s\n", loc.city, loc.region, loc.country);
+    }
 
-    printf("Press any key to exit...\n");
-    getchar();
+    // --- BEST SERVER ---
 
-    return 0;
+    return EXIT_SUCCESS;
 }

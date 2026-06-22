@@ -31,6 +31,7 @@ server* parseJSON(char* filename, int *n) {
         *n = cJSON_GetArraySize(root);
     }
 
+
     server* serverArr = malloc(sizeof(server) * (*n));
 
     for (int i = 0; i < *n; i++) {
