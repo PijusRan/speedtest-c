@@ -1,6 +1,5 @@
 #include "find_best_server.h"
 
-#include <stdio.h>
 #include <float.h>
 #include <string.h>
 

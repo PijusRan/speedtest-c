@@ -7,6 +7,8 @@
 
 #include "fetching/fetch_location.h"
 #include "calculation/find_best_server.h"
+#include "fetching/fetch_speed.h"
+
 
 int main(int argc, char *argv[]) {
     Params params;
@@ -47,6 +49,31 @@ int main(int argc, char *argv[]) {
     else if (params.fetch_best_server) {
         printf("Best server: %s\n", serverList.items[bestServer].host);
     }
+
+    // --- DOWNLOAD SPEED ---
+    printf("Fetching download speed...\n");
+
+    speedtest_download_result download_result;
+    if (fetch_download_speed(serverList.items[bestServer].host, &download_result) != 0) {
+        fprintf(stderr, "Failed to fetch download speed.\n");
+        return EXIT_FAILURE;
+    }
+    else if (params.fetch_speed) {
+        printf("Download speed: %.2f Mbps\n", download_result.mbps);
+    }
+
+    // --- UPLOAD SPEED ---
+    printf("Fetching upload speed...\n");
+
+    speedtest_upload_result upload_result;
+    if (fetch_upload_speed(serverList.items[bestServer].host, 4000*4000, &upload_result) != 0) {
+        fprintf(stderr, "Failed to fetch upload speed.\n");
+        return EXIT_FAILURE;
+    }
+    else if (params.fetch_speed) {
+        printf("Upload speed: %.2f Mbps\n", upload_result.mbps);
+    }
+
 
 
     return EXIT_SUCCESS;
