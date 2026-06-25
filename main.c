@@ -74,7 +74,6 @@ int main(int argc, char *argv[]) {
         printf("Upload speed: %.2f Mbps\n", upload_result.mbps);
     }
 
-
-
+    printf("Tests done.\n");
     return EXIT_SUCCESS;
 }
