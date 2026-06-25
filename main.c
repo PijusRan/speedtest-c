@@ -39,22 +39,30 @@ int main(int argc, char *argv[]) {
     }
 
     // --- BEST SERVER ---
-    printf("Finding best server...\n");
-
-    int bestServer = find_best_server(serverList, &loc);
-    if (bestServer == -1) {
-        fprintf(stderr, "Failed to find best server.\n");
-        return EXIT_FAILURE;
+    char* request_url;
+    if(params.fetch_server) {
+        request_url = params.server_url;
+        printf("Using server: %s\n", request_url);
     }
-    else if (params.fetch_best_server) {
-        printf("Best server: %s\n", serverList.items[bestServer].host);
+    else {
+        printf("Finding best server...\n");
+
+        int bestServer = find_best_server(serverList, &loc);
+        if (bestServer == -1) {
+            fprintf(stderr, "Failed to find best server.\n");
+            return EXIT_FAILURE;
+        }
+        else if (params.fetch_best_server) {
+            printf("Best server: %s\n", serverList.items[bestServer].host);
+        }
+        request_url = serverList.items[bestServer].host;
     }
 
     // --- DOWNLOAD SPEED ---
     printf("Fetching download speed...\n");
 
     speedtest_download_result download_result;
-    if (fetch_download_speed(serverList.items[bestServer].host, &download_result) != 0) {
+    if (fetch_download_speed(request_url, &download_result) != 0) {
         fprintf(stderr, "Failed to fetch download speed.\n");
         return EXIT_FAILURE;
     }
@@ -66,7 +74,7 @@ int main(int argc, char *argv[]) {
     printf("Fetching upload speed...\n");
 
     speedtest_upload_result upload_result;
-    if (fetch_upload_speed(serverList.items[bestServer].host, 4000*4000, &upload_result) != 0) {
+    if (fetch_upload_speed(request_url, 4000*4000, &upload_result) != 0) {
         fprintf(stderr, "Failed to fetch upload speed.\n");
         return EXIT_FAILURE;
     }

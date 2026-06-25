@@ -1,5 +1,7 @@
 #include "parse_params.h"
 
+#include "print_help.h"
+
 #include <unistd.h>
 
 int parse_params(int argc, char* argv[], Params* params) {
@@ -11,7 +13,7 @@ int parse_params(int argc, char* argv[], Params* params) {
     params->fetch_speed = 0;
 
     int opt;
-    while ((opt = getopt(argc, argv, "ls:btv")) != -1) {
+    while ((opt = getopt(argc, argv, "ls:btvh")) != -1) {
         switch (opt) {
             case 'l':
                 params->fetch_location = 1;
@@ -31,13 +33,12 @@ int parse_params(int argc, char* argv[], Params* params) {
                 params->fetch_best_server = 1;
                 params->fetch_speed = 1;
                 break;
+            case 'h':
+                print_help();
+                return 0;
             default:
                 return 0;
         }
-    }
-
-    if (optind < argc) {
-        params->server_json = argv[optind];
     }
 
     return 1;

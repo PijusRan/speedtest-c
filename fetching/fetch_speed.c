@@ -21,7 +21,7 @@ static size_t discard_download_cb(void *ptr, size_t size, size_t nmemb, void *us
  * Downloads `url`, discarding the body, and reports throughput.
  * Returns 0 on success, non-zero on curl error.
  */
-int fetch_download_speed(const char *url, speedtest_download_result *result) {
+int fetch_download_speed(char *url, speedtest_download_result *result) {
     CURL *curl = curl_easy_init();
     if (!curl) return -1;
 
@@ -29,7 +29,11 @@ int fetch_download_speed(const char *url, speedtest_download_result *result) {
     memset(result, 0, sizeof(*result));
 
     // Setup new url
-    char *new_url = strcat(strdup(url), "/random4000x4000.jpg");
+    char *new_url = NULL;
+    if (asprintf(&new_url, "%s/random4000x4000.jpg", url) < 0) {
+        curl_easy_cleanup(curl);
+        return -1;
+    }
 
     curl_easy_setopt(curl, CURLOPT_URL, new_url);
     curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, discard_download_cb);
@@ -47,14 +51,17 @@ int fetch_download_speed(const char *url, speedtest_download_result *result) {
     /* Set a user agent and referer to mimic a browser request. */
     curl_easy_setopt(curl, CURLOPT_USERAGENT,
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36");
-    curl_easy_setopt(curl, CURLOPT_REFERER, "http://speedtest.a-mobile.biz:8080/");
+    curl_easy_setopt(curl, CURLOPT_REFERER, url);
 
     CURLcode res = curl_easy_perform(curl);
+
     if (res != CURLE_OK) {
         fprintf(stderr, "curl error: %s\n", curl_easy_strerror(res));
         curl_easy_cleanup(curl);
+        free(new_url);
         return -1;
     }
+
 
     curl_off_t total_time_us = 0;  /* microseconds, whole request incl. connect/TLS */
     curl_off_t speed_bps     = 0;  /* bytes/sec, as measured internally by curl */
@@ -66,7 +73,9 @@ int fetch_download_speed(const char *url, speedtest_download_result *result) {
     result->seconds_total = total_time_us / 1e6;
     result->mbps          = (speed_bps * 8.0) / 1e6; /* bytes/s -> Mbps */
 
+
     curl_easy_cleanup(curl);
+    free(new_url);
     return 0;
 }
 
@@ -108,7 +117,7 @@ static size_t discard_upload_cb(void *ptr, size_t size, size_t nmemb, void *user
     return size * nmemb;
 }
 
-int fetch_upload_speed(const char *url, curl_off_t upload_size, speedtest_upload_result *result) {
+int fetch_upload_speed(char *url, curl_off_t upload_size, speedtest_upload_result *result) {
     CURL *curl = curl_easy_init();
     if (!curl) return -1;
 
@@ -121,7 +130,13 @@ int fetch_upload_speed(const char *url, curl_off_t upload_size, speedtest_upload
     curl_mime_data_cb(part, upload_size, random_read_cb, NULL, NULL, &ctx);
     curl_mime_filename(part, "speedtest-payload.bin");
 
-    char *new_url = strcat(strdup(url), "/upload.php");
+    // New URL
+    char *new_url = NULL;
+    if (asprintf(&new_url, "%s/upload.php", url) < 0) {
+        curl_easy_cleanup(curl);
+        return -1;
+    }
+
     curl_easy_setopt(curl, CURLOPT_URL, new_url);
     curl_easy_setopt(curl, CURLOPT_MIMEPOST, mime);
     curl_easy_setopt(curl, CURLOPT_USERAGENT,
